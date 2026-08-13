@@ -1,0 +1,160 @@
+/* EventContact Stylesheet - Apple Minimalist Aesthetic */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Inter", sans-serif;
+  letter-spacing: -0.011em;
+}
+
+/* Apple Minimalist Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c2c2e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3c;
+}
+
+/* Apple Form Inputs */
+.input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  background-color: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: #f5f5f7;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+
+.input-field:focus {
+  border-color: #2997ff;
+  box-shadow: 0 0 0 3px rgba(41, 151, 255, 0.2);
+  background-color: #242426;
+}
+
+.input-field::placeholder {
+  color: #86868b;
+}
+
+/* Apple Card Surface */
+.apple-card {
+  background-color: rgba(28, 28, 30, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Theme Selector Buttons */
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.875rem;
+  background-color: #161618;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-btn:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.theme-btn.active {
+  border-color: #2997ff;
+  background-color: rgba(41, 151, 255, 0.1);
+  box-shadow: 0 0 0 1px #2997ff;
+}
+
+/* Accent Color Picker Buttons */
+.accent-color-btn {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.accent-color-btn:hover {
+  transform: scale(1.1);
+}
+
+.accent-color-btn.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(41, 151, 255, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
+  transform: scale(1.12);
+}
+
+/* Overlay Switcher Buttons */
+.overlay-btn {
+  font-weight: 500;
+  cursor: pointer;
+  color: #86868b;
+  transition: all 0.15s ease;
+}
+
+.overlay-btn:hover {
+  color: #f5f5f7;
+}
+
+.overlay-btn.active {
+  background-color: #2c2c2e;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Phone Mockup Frame (Apple Hardware Look) */
+.phone-mockup {
+  background: #000000;
+  border-color: #2c2c2e;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: aspect-ratio 0.3s ease, transform 0.2s ease;
+}
+
+/* Toast styling (Apple System Notification) */
+.toast-msg {
+  animation: appleSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: auto;
+}
+
+@keyframes appleSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-fadeout {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  transition: all 0.25s ease;
+}

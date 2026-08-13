@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventContact - Gerador de Wallpaper com QR Code vCard</title>
+  <meta name="description" content="Crie papéis de parede minimalistas para tela de bloqueio com QR Code vCard para compartilhar seu contato instantaneamente em eventos.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit (Apple-like clean geometry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Plus Jakarta Sans', 'sans-serif'],
+            display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Outfit', 'sans-serif'],
+          },
+          colors: {
+            apple: {
+              bg: '#000000',
+              canvas: '#09090b',
+              surface: '#161618',
+              card: '#1c1c1e',
+              cardHover: '#242426',
+              border: 'rgba(255, 255, 255, 0.08)',
+              borderFocus: 'rgba(255, 255, 255, 0.2)',
+              text: '#f5f5f7',
+              textSecondary: '#86868b',
+              textMuted: '#6e6e73',
+              blue: '#0071e3',
+              blueLight: '#2997ff',
+              green: '#34c759',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Local Standalone QRCode Library (Zero External Network Dependencies) -->
+  <script src="qrcode.min.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-[#f5f5f7] min-h-screen font-sans selection:bg-[#0071e3] selection:text-white antialiased">
+
+  <div class="relative z-10 flex flex-col min-h-screen">
+    
+    <!-- Top Navigation Header (Apple Minimalist) -->
+    <header class="border-b border-white/[0.08] bg-black/80 backdrop-blur-xl sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#1c1c1e] border border-white/10 flex items-center justify-center shadow-sm">
+            <i data-lucide="qr-code" class="w-4.5 h-4.5 text-[#2997ff]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-semibold text-[17px] tracking-tight text-white">
+                EventContact
+              </h1>
+              <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-[#86868b] border border-white/[0.08]">
+                Lock Screen Wallpaper
+              </span>
+            </div>
+            <p class="text-[11px] text-[#86868b] hidden sm:block">Papel de parede com vCard para eventos e networking</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnLoadExample" type="button" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[#f5f5f7] transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#2997ff]"></i>
+            <span class="hidden sm:inline">Carregar</span> Exemplo
+          </button>
+          <button id="btnResetForm" type="button" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-[#86868b] hover:text-[#ff453a] hover:bg-[#ff453a]/10 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Limpar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Column: Form & Configuration Panels (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Instructions Banner (Apple Minimalist) -->
+          <div class="apple-card p-4 flex items-start gap-3.5">
+            <div class="p-2 rounded-xl bg-white/[0.06] text-[#2997ff] mt-0.5 border border-white/[0.08]">
+              <i data-lucide="smartphone" class="w-4.5 h-4.5"></i>
+            </div>
+            <div class="text-sm">
+              <h2 class="font-medium text-[#f5f5f7] text-[13px]">Compartilhe seu contato com apenas um toque</h2>
+              <p class="text-[#86868b] text-xs mt-0.5 leading-relaxed">
+                Preencha seus contatos, personalize o estilo e baixe o papel de parede. Defina-o como <strong class="text-white font-medium">Tela de Bloqueio</strong> no seu smartphone. Em qualquer evento, basta acender a tela para que qualquer pessoa aponte a câmera e salve seu contato na agenda.
+              </p>
+            </div>
+          </div>
+
+          <!-- Section 1: Contact Information -->
+          <div class="apple-card p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-white/[0.08] text-white flex items-center justify-center text-xs font-semibold">1</span>
+                <h3 class="font-display font-medium text-[15px] text-[#f5f5f7]">Dados do Contato (vCard)</h3>
+              </div>
+              <span class="text-[11px] text-[#86868b]">* Obrigatório</span>
+            </div>
+
+            <div class="space-y-4">
+              
+              <!-- Avatar Upload / Profile Photo -->
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl bg-[#161618] border border-white/[0.06]">
+                <div class="relative group">
+                  <div id="avatarPreviewContainer" class="w-16 h-16 rounded-full bg-[#242426] border border-white/[0.15] overflow-hidden flex items-center justify-center shadow-inner">
+                    <img id="avatarImg" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+                    <i id="avatarPlaceholderIcon" data-lucide="user" class="w-7 h-7 text-[#86868b]"></i>
+                  </div>
+                  <button id="btnRemoveAvatar" type="button" title="Remover Foto" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-[#ff453a] hover:bg-[#ff3b30] text-white rounded-full items-center justify-center text-xs shadow-md">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div class="flex-1 space-y-1.5">
+                  <label class="block text-xs font-medium text-[#f5f5f7]">Foto de Perfil ou Logotipo (Opcional)</label>
+                  <div class="flex items-center gap-2">
+                    <label for="avatarInput" class="cursor-pointer text-xs font-medium px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.1] transition flex items-center gap-1.5">
+                      <i data-lucide="upload" class="w-3.5 h-3.5 text-[#2997ff]"></i>
+                      <span>Escolher Imagem</span>
+                    </label>
+                    <span class="text-[11px] text-[#86868b]">JPG, PNG ou WebP (máx. 4MB)</span>
+                  </div>
+                  <input type="file" id="avatarInput" accept="image/*" class="hidden">
+                </div>
+              </div>
+
+              <!-- Full Name (Required) -->
+              <div>
+                <label for="inputName" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                  Nome Completo <span class="text-[#ff453a]">*</span>
+                </label>
+                <div class="relative">
+                  <i data-lucide="user" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="inputName" placeholder="Ex: Felipe Araújo" required
+                    class="input-field pl-10">
+                </div>
+              </div>
+
+              <!-- Job Title & Company -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inputTitle" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                    Cargo / Ocupação
+                  </label>
+                  <div class="relative">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="inputTitle" placeholder="Ex: Desenvolvedor Senior"
+                      class="input-field pl-10">
+                  </div>
+                </div>
+
+                <div>
+                  <label for="inputCompany" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                    Empresa / Instituição
+                  </label>
+                  <div class="relative">
+                    <i data-lucide="building" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="inputCompany" placeholder="Ex: Tech Corp"
+                      class="input-field pl-10">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Phone/WhatsApp & Email -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inputPhone" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                    Telefone / WhatsApp
+                  </label>
+                  <div class="relative">
+                    <i data-lucide="phone" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="tel" id="inputPhone" placeholder="Ex: +55 (11) 98765-4321"
+                      class="input-field pl-10">
+                  </div>
+                  <span class="text-[10px] text-[#86868b] mt-1 block">Recomendado incluir código do país (+55)</span>
+                </div>
+
+                <div>
+                  <label for="inputEmail" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                    E-mail Profissional
+                  </label>
+                  <div class="relative">
+                    <i data-lucide="mail" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="email" id="inputEmail" placeholder="Ex: felipe@exemplo.com"
+                      class="input-field pl-10">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Profile Link / Social -->
+              <div>
+                <label for="inputUrl" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                  Link de Perfil (LinkedIn, GitHub ou Site)
+                </label>
+                <div class="relative">
+                  <i data-lucide="globe" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="url" id="inputUrl" placeholder="Ex: https://linkedin.com/in/felipearaujo"
+                    class="input-field pl-10">
+                </div>
+              </div>
+
+              <!-- Call to Action / Note (Visual only) -->
+              <div>
+                <label for="inputNote" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                  Frase de Chamada / CTA no Wallpaper
+                </label>
+                <div class="relative">
+                  <i data-lucide="message-square" class="w-4 h-4 text-[#86868b] absolute left-3.5 top-3"></i>
+                  <input type="text" id="inputNote" placeholder="Ex: Aponte a câmera para salvar meu contato"
+                    value="Aponte a câmera para salvar meu contato"
+                    class="input-field pl-10">
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 2: Device Resolution & Model -->
+          <div class="apple-card p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-white/[0.08] text-white flex items-center justify-center text-xs font-semibold">2</span>
+                <h3 class="font-display font-medium text-[15px] text-[#f5f5f7]">Modelo de Celular & Resolução</h3>
+              </div>
+              <button id="btnAutoDetectScreen" type="button" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f5f7] border border-white/10 flex items-center gap-1.5 transition">
+                <i data-lucide="scan" class="w-3.5 h-3.5 text-[#2997ff]"></i>
+                <span>Detectar meu aparelho</span>
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label for="devicePresetSelect" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">
+                  Selecione o Modelo ou Padrão de Tela
+                </label>
+                <select id="devicePresetSelect" class="input-field">
+                  <optgroup label="Apple iPhone">
+                    <option value="iphone_15_16_pro" selected>iPhone 15 / 16 / 14 Pro / 15 Pro (1179 × 2556 px)</option>
+                    <option value="iphone_15_16_promax">iPhone 15 Pro Max / 16 Pro Max / 14 Pro Max (1290 × 2796 px)</option>
+                    <option value="iphone_13_14_12">iPhone 13 / 14 / 12 / 12 Pro (1170 × 2532 px)</option>
+                    <option value="iphone_13_12_mini">iPhone 13 mini / 12 mini (1080 × 2340 px)</option>
+                    <option value="iphone_se_16_9">iPhone SE / Padrão 16:9 (1080 × 1920 px)</option>
+                  </optgroup>
+                  <optgroup label="Samsung Galaxy">
+                    <option value="samsung_s23_s24_ultra">Samsung Galaxy S24 / S23 Ultra (1440 × 3120 px)</option>
+                    <option value="samsung_s23_s24_plus">Samsung Galaxy S24+ / S23+ (1080 × 2340 px)</option>
+                    <option value="samsung_s_series_base">Samsung Galaxy S24 / S23 / Linha A (1080 × 2340 px)</option>
+                  </optgroup>
+                  <optgroup label="Xiaomi, Motorola & Outros">
+                    <option value="android_20_9">Xiaomi / Motorola / Android 20:9 (1080 × 2400 px)</option>
+                    <option value="android_20_5_9">Padrão 20.5:9 Moderno (1080 × 2460 px)</option>
+                    <option value="android_19_5_9">Padrão 19.5:9 (1080 × 2340 px)</option>
+                  </optgroup>
+                  <optgroup label="Personalizado">
+                    <option value="custom">Resolução Manual (Personalizada)</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <!-- Custom Resolution Inputs (Toggled when custom selected) -->
+              <div id="customResolutionContainer" class="grid grid-cols-2 gap-4 pt-1 hidden">
+                <div>
+                  <label for="customWidth" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">Largura (px)</label>
+                  <input type="number" id="customWidth" value="1080" min="600" max="4000" class="input-field">
+                </div>
+                <div>
+                  <label for="customHeight" class="block text-xs font-medium text-[#f5f5f7] mb-1.5">Altura (px)</label>
+                  <input type="number" id="customHeight" value="2400" min="1000" max="5000" class="input-field">
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-[#86868b] bg-[#161618] p-2.5 rounded-xl border border-white/[0.06]">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-[#86868b]"></i>
+                  Resolução ativa:
+                </span>
+                <span id="activeResolutionBadge" class="font-mono font-medium text-white">1179 × 2556 px</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Visual Theme & Customization -->
+          <div class="apple-card p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-white/[0.08] text-white flex items-center justify-center text-xs font-semibold">3</span>
+                <h3 class="font-display font-medium text-[15px] text-[#f5f5f7]">Design & Temas</h3>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Preset Themes Grid -->
+              <div>
+                <label class="block text-xs font-medium text-[#f5f5f7] mb-2">Tema de Fundo</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="themeSelectorGrid">
+                  
+                  <!-- Theme 1: OLED Pure Black -->
+                  <button type="button" data-theme="oled_black" class="theme-btn active group">
+                    <div class="w-full h-10 rounded-lg bg-black border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-white/40"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Dark OLED</span>
+                  </button>
+
+                  <!-- Theme 2: Space Gray -->
+                  <button type="button" data-theme="minimal_carbon" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-[#1d1d1f] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#86868b]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Space Gray</span>
+                  </button>
+
+                  <!-- Theme 3: Midnight Navy -->
+                  <button type="button" data-theme="midnight_blue" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-gradient-to-b from-[#0a182b] via-[#040e1b] to-[#01060d] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#2997ff]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Midnight</span>
+                  </button>
+
+                  <!-- Theme 4: Deep Purple (iPhone 14 Pro iconic) -->
+                  <button type="button" data-theme="neon_violet" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-gradient-to-b from-[#190e2b] via-[#0f071a] to-[#05020a] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#af52de]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Deep Purple</span>
+                  </button>
+
+                  <!-- Theme 5: Forest Green -->
+                  <button type="button" data-theme="emerald_dark" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-gradient-to-b from-[#082319] via-[#03110d] to-[#010806] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#34c759]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Forest Green</span>
+                  </button>
+
+                  <!-- Theme 6: Sunset Horizon -->
+                  <button type="button" data-theme="sunset_glow" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-gradient-to-b from-[#2d1217] via-[#1a0a0f] to-[#0a0305] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#ff375f]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Sunset</span>
+                  </button>
+
+                  <!-- Theme 7: Titanium Gold -->
+                  <button type="button" data-theme="cyber_gold" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-gradient-to-b from-[#241a05] via-[#120d02] to-[#050300] border border-white/10 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#ff9f0a]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Titanium Gold</span>
+                  </button>
+
+                  <!-- Theme 8: Minimal Light -->
+                  <button type="button" data-theme="minimal_light" class="theme-btn group">
+                    <div class="w-full h-10 rounded-lg bg-[#f5f5f7] border border-white/20 flex items-center justify-center shadow-sm">
+                      <span class="w-3 h-3 rounded-full bg-[#1d1d1f]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#86868b] group-hover:text-white mt-1 block">Crisp Light</span>
+                  </button>
+
+                </div>
+              </div>
+
+              <!-- Accent Color Selection (Apple Palette) -->
+              <div class="pt-2">
+                <label class="block text-xs font-medium text-[#f5f5f7] mb-2">Cor de Destaque / Acento</label>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  
+                  <button type="button" data-accent="#2997ff" class="accent-color-btn active" style="background-color: #2997ff;" title="Apple Blue"></button>
+                  <button type="button" data-accent="#34c759" class="accent-color-btn" style="background-color: #34c759;" title="Apple Green"></button>
+                  <button type="button" data-accent="#5e5ce6" class="accent-color-btn" style="background-color: #5e5ce6;" title="Apple Indigo"></button>
+                  <button type="button" data-accent="#af52de" class="accent-color-btn" style="background-color: #af52de;" title="Apple Purple"></button>
+                  <button type="button" data-accent="#ff9500" class="accent-color-btn" style="background-color: #ff9500;" title="Apple Orange"></button>
+                  <button type="button" data-accent="#ff2d55" class="accent-color-btn" style="background-color: #ff2d55;" title="Apple Pink"></button>
+                  <button type="button" data-accent="#00c7be" class="accent-color-btn" style="background-color: #00c7be;" title="Apple Teal"></button>
+                  <button type="button" data-accent="#ffffff" class="accent-color-btn" style="background-color: #ffffff;" title="Pure White"></button>
+
+                  <div class="flex items-center gap-1.5 ml-auto">
+                    <label for="customAccentPicker" class="text-xs text-[#86868b]">Custom:</label>
+                    <input type="color" id="customAccentPicker" value="#2997ff" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Advanced Alignment / Vertical Offset Slider -->
+              <div class="pt-2 border-t border-white/[0.08]">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="verticalOffsetSlider" class="text-xs font-medium text-[#f5f5f7] flex items-center gap-1.5">
+                    <i data-lucide="move-vertical" class="w-3.5 h-3.5 text-[#86868b]"></i>
+                    Ajuste Fino de Posição Vertical
+                  </label>
+                  <span id="verticalOffsetValue" class="text-xs font-mono text-[#86868b]">0%</span>
+                </div>
+                <input type="range" id="verticalOffsetSlider" min="-15" max="15" value="0" step="1" 
+                  class="w-full h-1.5 bg-[#2c2c2e] rounded-lg appearance-none cursor-pointer accent-[#2997ff]">
+                <div class="flex justify-between text-[10px] text-[#86868b] mt-1">
+                  <span>Mais alto</span>
+                  <span>Padrão Centralizado</span>
+                  <span>Mais baixo</span>
+                </div>
+              </div>
+
+              <!-- Card Style Toggle -->
+              <div class="pt-2 flex items-center justify-between">
+                <div>
+                  <label class="text-xs font-medium text-[#f5f5f7]">Moldura / Cartão Translúcido</label>
+                  <p class="text-[11px] text-[#86868b]">Adiciona fundo suave com borda ao redor dos dados</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggleCardFrame" checked class="sr-only peer">
+                  <div class="w-11 h-6 bg-[#2c2c2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#34c759]"></div>
+                </label>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Live Mockup Preview & Download Actions (5 cols) -->
+        <div class="lg:col-span-5 sticky top-24 space-y-5">
+          
+          <!-- Mockup Controls & Overlay Switcher -->
+          <div class="apple-card p-3 flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs text-[#f5f5f7] font-medium">
+              <i data-lucide="eye" class="w-4 h-4 text-[#2997ff]"></i>
+              <span>Simulação de Bloqueio:</span>
+            </div>
+            
+            <div class="flex items-center gap-1 bg-[#161618] p-1 rounded-xl border border-white/[0.08] text-xs">
+              <button type="button" data-overlay="ios" class="overlay-btn active px-2.5 py-1 rounded-lg transition">
+                iOS
+              </button>
+              <button type="button" data-overlay="android" class="overlay-btn px-2.5 py-1 rounded-lg transition">
+                Android
+              </button>
+              <button type="button" data-overlay="none" class="overlay-btn px-2.5 py-1 rounded-lg transition">
+                Ocultar
+              </button>
+            </div>
+          </div>
+
+          <!-- Smartphone Live Mockup Frame -->
+          <div class="flex justify-center">
+            <div id="phoneMockupFrame" class="phone-mockup relative bg-black rounded-[48px] p-3 shadow-2xl border-4 border-[#2c2c2e] ring-1 ring-white/10 w-full max-w-[320px] aspect-[9/19.5] overflow-hidden select-none transition-all duration-300">
+              
+              <!-- Hidden Offscreen Canvas for full-res export -->
+              <canvas id="exportCanvas" class="hidden"></canvas>
+              
+              <!-- Visible Preview Canvas rendered dynamically -->
+              <canvas id="previewCanvas" class="w-full h-full rounded-[38px] object-cover block"></canvas>
+
+              <!-- Dynamic Island / Notch Overlay -->
+              <div id="mockupNotch" class="mockup-overlay pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full flex items-center justify-between px-2.5 z-20 transition-opacity duration-200">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] border border-white/10"></div>
+                <div class="w-2 h-2 rounded-full bg-[#0071e3]/60"></div>
+              </div>
+
+              <!-- iOS Lockscreen Simulation Elements -->
+              <div id="iosLockscreenOverlay" class="mockup-overlay pointer-events-none absolute inset-0 rounded-[38px] flex flex-col justify-between p-6 z-20 transition-opacity duration-200 text-white">
+                <!-- Top Section: Time and Date -->
+                <div class="text-center pt-8 space-y-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div id="mockupDate" class="text-[11px] font-medium tracking-wide text-white/90 uppercase">Quinta-feira, 14 de Agosto</div>
+                  <div id="mockupTime" class="text-5xl font-extralight tracking-tight font-display text-white">09:41</div>
+                </div>
+
+                <!-- Bottom Section: Shortcuts & Home Bar -->
+                <div class="pb-1 space-y-3">
+                  <div class="flex items-center justify-between px-2">
+                    <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center text-white/90 border border-white/15 shadow-lg">
+                      <i data-lucide="flashlight" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center text-white/90 border border-white/15 shadow-lg">
+                      <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                    </div>
+                  </div>
+                  <!-- Home Indicator Bar -->
+                  <div class="w-32 h-1 bg-white/70 rounded-full mx-auto shadow-sm"></div>
+                </div>
+              </div>
+
+              <!-- Android Lockscreen Simulation Elements -->
+              <div id="androidLockscreenOverlay" class="mockup-overlay pointer-events-none absolute inset-0 rounded-[38px] flex flex-col justify-between p-6 z-20 hidden transition-opacity duration-200 text-white">
+                <!-- Top Section: Android Time and Date -->
+                <div class="text-left pt-6 space-y-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div class="text-4xl font-bold font-sans text-white tracking-tight">09:41</div>
+                  <div class="text-[11px] font-medium text-white/90">Qui., 14 de Ago. • 24°C</div>
+                </div>
+
+                <!-- Bottom Section: Fingerprint & Shortcuts -->
+                <div class="pb-2 space-y-4 text-center">
+                  <div class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm mx-auto flex items-center justify-center text-white/80 border border-white/15">
+                    <i data-lucide="fingerprint" class="w-5 h-5 text-white/80"></i>
+                  </div>
+                  <div class="flex items-center justify-between px-2 text-white/70">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Download Action Buttons Card -->
+          <div class="apple-card p-5 space-y-3">
+            
+            <!-- Main Button: Download Wallpaper (Apple Blue) -->
+            <button id="btnDownloadWallpaper" type="button" class="w-full py-3.5 px-4 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white font-medium text-sm shadow-lg shadow-[#0071e3]/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <i data-lucide="download" class="w-4.5 h-4.5"></i>
+              <span>Baixar Wallpaper (Alta Resolução)</span>
+            </button>
+
+            <!-- Secondary Actions -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button id="btnDownloadVCard" type="button" class="py-2.5 px-3 rounded-xl bg-[#1c1c1e] hover:bg-[#2c2c2e] text-[#f5f5f7] border border-white/10 text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="contact-2" class="w-4 h-4 text-[#2997ff]"></i>
+                <span>Baixar vCard (.vcf)</span>
+              </button>
+
+              <button id="btnDownloadQR" type="button" class="py-2.5 px-3 rounded-xl bg-[#1c1c1e] hover:bg-[#2c2c2e] text-[#f5f5f7] border border-white/10 text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="qr-code" class="w-4 h-4 text-[#34c759]"></i>
+                <span>Baixar QR Code</span>
+              </button>
+            </div>
+
+            <!-- Share Button (Web Share API) -->
+            <button id="btnShareWallpaper" type="button" class="w-full py-2 px-3 rounded-xl bg-transparent hover:bg-white/[0.06] text-[#86868b] hover:text-[#f5f5f7] text-xs font-medium flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Compartilhar / Enviar para o Celular</span>
+            </button>
+
+          </div>
+
+          <!-- Safe Zone Guide Tooltip -->
+          <div class="p-3 rounded-xl bg-[#161618] border border-white/[0.06] text-[11px] text-[#86868b] flex items-start gap-2.5 shadow-sm">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#34c759] shrink-0 mt-0.5"></i>
+            <div>
+              <strong class="text-[#f5f5f7]">Safe Zones Inteligentes:</strong> Os dados e o QR Code ficam centralizados, garantindo que o relógio e os atalhos nativos não sobreponham o conteúdo.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer (Apple Minimalist) -->
+    <footer class="border-t border-white/[0.08] bg-black mt-12 py-6 text-center text-xs text-[#86868b]">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p>EventContact • 100% Client-Side • Seus dados nunca saem do seu navegador.</p>
+        <p class="text-[#6e6e73]">Desenvolvido com foco em simplicidade, privacidade e rapidez.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
